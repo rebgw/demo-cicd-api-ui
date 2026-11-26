@@ -1,5 +1,5 @@
 const express = require('express');
-const sqlite3 = require('sqlite3').verbose();
+const Database = require('better-sqlite3');
 const crypto = require('crypto');
 
 const app = express();
@@ -8,16 +8,26 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 // 1. Initialize SQLite database
-const db = new sqlite3.Database('matches.db');
-db.serialize(() => {
-  db.run(`
-    CREATE TABLE IF NOT EXISTS matches (
-      id TEXT PRIMARY KEY,
-      state TEXT NOT NULL,
-      updated_at INTEGER NOT NULL
-    )
-  `);
-});
+const db = new Database('matches.db');
+db.pragma('journal_mode = WAL');
+db.exec(`
+  CREATE TABLE IF NOT EXISTS matches (
+    id TEXT PRIMARY KEY,
+    state TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  )
+`);
+
+// Prepared statements for clean, fast synchronous queries
+const insertMatchStmt = db.prepare(
+  'INSERT INTO matches (id, state, updated_at) VALUES (?, ?, ?)'
+);
+const getMatchStmt = db.prepare(
+  'SELECT id, state, updated_at FROM matches WHERE id = ?'
+);
+const updateMatchStmt = db.prepare(
+  'UPDATE matches SET state = ?, updated_at = ? WHERE id = ?'
+);
 
 function createInitialState() {
   return {
@@ -36,24 +46,20 @@ app.post('/api/matches', (req, res) => {
   const matchId = crypto.randomBytes(3).toString('hex').toUpperCase();
   const initialState = createInitialState();
 
-  db.run(
-    'INSERT INTO matches (id, state, updated_at) VALUES (?, ?, ?)',
-    [matchId, JSON.stringify(initialState), Date.now()],
-    function (err) {
-      if (err) {
-        console.error('DB Insert Error:', err);
-        return res.status(500).json({ error: err.message });
-      }
-      res.status(201).json({ id: matchId, state: initialState });
-    }
-  );
+  try {
+    insertMatchStmt.run(matchId, JSON.stringify(initialState), Date.now());
+    res.status(201).json({ id: matchId, state: initialState });
+  } catch (err) {
+    console.error('DB Insert Error:', err);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.get('/api/matches/:id', (req, res) => {
   const matchId = req.params.id.trim().toUpperCase();
 
-  db.get('SELECT id, state, updated_at FROM matches WHERE id = ?', [matchId], (err, row) => {
-    if (err) return res.status(500).json({ error: err.message });
+  try {
+    const row = getMatchStmt.get(matchId);
     if (!row) return res.status(404).json({ error: 'Match not found' });
 
     res.json({
@@ -61,7 +67,10 @@ app.get('/api/matches/:id', (req, res) => {
       state: JSON.parse(row.state),
       updatedAt: row.updated_at
     });
-  });
+  } catch (err) {
+    console.error('DB Select Error:', err);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.put('/api/matches/:id', (req, res) => {
@@ -72,15 +81,14 @@ app.put('/api/matches/:id', (req, res) => {
     return res.status(400).json({ error: 'Invalid match state payload' });
   }
 
-  db.run(
-    'UPDATE matches SET state = ?, updated_at = ? WHERE id = ?',
-    [JSON.stringify(newState), Date.now(), matchId],
-    function (err) {
-      if (err) return res.status(500).json({ error: err.message });
-      if (this.changes === 0) return res.status(404).json({ error: 'Match ID not found' });
-      res.json({ ok: true, id: matchId });
-    }
-  );
+  try {
+    const result = updateMatchStmt.run(JSON.stringify(newState), Date.now(), matchId);
+    if (result.changes === 0) return res.status(404).json({ error: 'Match ID not found' });
+    res.json({ ok: true, id: matchId });
+  } catch (err) {
+    console.error('DB Update Error:', err);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // 3. Frontend HTML
@@ -117,6 +125,7 @@ const HTML_PAGE = String.raw`<!DOCTYPE html>
     .sec { background: #334155; width: 100%; }
     .copy-btn { background: #334155; padding: 3px 8px; font-size: 0.72rem; margin-left: 6px; }
     .copy-btn:hover:not(:disabled) { background: #475569; }
+    .span2 { grid-column: span 2; }
     .msg { font-size: 0.8rem; margin-top: 6px; color: #4ade80; }
     .err { color: #f87171; }
   </style>
