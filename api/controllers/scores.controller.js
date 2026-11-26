@@ -1,17 +1,7 @@
-const express = require('express');
-const path = require('path');
 const crypto = require('crypto');
 const { createInitialState, scorePoint, scoreGame } = require('../services/scores.service');
 
-function createApp(db) {
-  const app = express();
-  app.use(express.json());
-  app.use(express.static(path.join(__dirname, '..', 'ui')));
-
-  app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok' });
-  });
-
+function addMatchControllerEndpoints(app, db) {
   app.post('/api/matches', (req, res) => {
     const matchId = crypto.randomBytes(3).toString('hex').toUpperCase();
     const initialState = createInitialState();
@@ -80,8 +70,6 @@ function createApp(db) {
       res.status(500).json({ error: err.message });
     }
   });
-
-  return app;
 }
 
-module.exports = { createApp };
+module.exports = { addMatchControllerEndpoints };
