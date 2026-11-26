@@ -1,16 +1,14 @@
 {
-  "name": "tennis",
+  "name": "tennis-scoreboard",
   "version": "1.0.0",
-  "description": "",
-  "main": "tennis.js",
+  "description": "Tennis scoreboard demo for teaching UI, API, and CI/CD concepts",
+  "main": "api/server.js",
   "scripts": {
-    "start": "node tennis.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node api/server.js",
+    "test": "node --test"
   },
-  "author": "",
-  "license": "ISC",
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
-    "express": "^5.3.0"
+    "better-sqlite3": "^11.0.0",
+    "express": "^4.21.0"
   }
 }
