@@ -35,12 +35,12 @@ jobs:
       name: staging
       url: https://demo-cicd-api-ui-1.onrender.com
     steps:
-      - name: Trigger Render UAT Deploy
+      - name: Trigger Render Staging Deploy
         run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
 
   deploy-prod:
     name: Deploy to Production
-    needs: deploy-uat
+    needs: deploy-staging
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
