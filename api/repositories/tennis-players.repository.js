@@ -16,18 +16,18 @@ function createDatabase(dbPath = 'matches.db') {
   const selectAllStmt = db.prepare(
     'SELECT id, name FROM tennis_players ORDER BY id ASC'
   );
-  // const insertStmt = db.prepare(
-  //   'INSERT INTO tennis_players (name) VALUES (?)'
-  // );
+  const insertStmt = db.prepare(
+    'INSERT INTO tennis_players (name) VALUES (?)'
+  );
 
   return {
     getAllPlayers() {
       return selectAllStmt.all();
     },
-    // insertPlayer(name) {
-    //   const info = insertStmt.run(name);
-    //   return { id: Number(info.lastInsertRowid), name };
-    // },
+    insertPlayer(name) {
+      const info = insertStmt.run(name);
+      return { id: Number(info.lastInsertRowid), name };
+    },
     close() {
       db.close();
     }
