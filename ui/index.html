@@ -3,67 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tennis Scoreboard</title>
+  <title>Tennis Players</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="board">
-    <div class="row header-row">
-      <strong class="court-label">COURT 1 • SINGLES</strong>
-      <strong id="match-status" class="status-idle">NO ACTIVE MATCH</strong>
-    </div>
+  <main class="card">
+    <h1>Tennis Players</h1>
 
-    <div class="panel">
-      <div class="row lookup-row">
-        <input type="text" id="lookup-id" placeholder="Match ID to Spectate">
-        <button type="button" id="btn-spectate">Spectate</button>
-      </div>
-      <button type="button" class="sec" id="btn-new-match">+ Start New Scored Match</button>
-      <div id="feedback-msg" class="msg"></div>
-    </div>
+    <form id="player-form" class="add-form">
+      <input
+        type="text"
+        id="player-name"
+        placeholder="Enter player name"
+        autocomplete="off"
+        required
+      >
+      <button type="submit" id="btn-add">Add</button>
+    </form>
 
-    <div class="row meta-row">
-      <span class="id-group">
-        ACTIVE ID: <strong id="active-match-id">---</strong>
-        <button type="button" class="copy-btn" id="btn-copy-id" disabled>Copy</button>
-      </span>
-      <strong id="mode-badge" class="status-idle">IDLE</strong>
-    </div>
+    <p id="feedback" class="feedback" role="status"></p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>PLAYER</th>
-          <th>SETS</th>
-          <th>GAMES</th>
-          <th>POINTS</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr id="row-p1">
-          <td><span class="dot"></span><input type="text" class="name-input" id="name-p1" value="Player 1" placeholder="Player 1" disabled></td>
-          <td id="sets-p1">0</td>
-          <td id="games-p1">0</td>
-          <td class="pts" id="pts-p1">0</td>
-        </tr>
-        <tr id="row-p2">
-          <td><span class="dot"></span><input type="text" class="name-input" id="name-p2" value="Player 2" placeholder="Player 2" disabled></td>
-          <td id="sets-p2">0</td>
-          <td id="games-p2">0</td>
-          <td class="pts" id="pts-p2">0</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="grid" id="scorer-controls">
-      <button type="button" id="btn-pt-1" disabled>+ Point Player 1</button>
-      <button type="button" id="btn-pt-2" disabled>+ Point Player 2</button>
-      <button type="button" class="alt" id="btn-gm-1" disabled>+ Game Player 1</button>
-      <button type="button" class="alt" id="btn-gm-2" disabled>+ Game Player 2</button>
-      <button type="button" class="warn" id="btn-undo" disabled>Undo</button>
-      <button type="button" class="sec" id="btn-reset" disabled>Reset Match</button>
-    </div>
-  </div>
+    <ul id="players-list" class="players-list"></ul>
+  </main>
 
   <script src="/app.js"></script>
 </body>

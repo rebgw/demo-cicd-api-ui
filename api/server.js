@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path');
-const { createDatabase } = require('./repositories/db');
-const { addMatchControllerEndpoints } = require('./controllers/scores.controller');
+const { createDatabase } = require('./repositories/tennis-players.repository');
+const { addTennisPlayersControllerEndpoints } = require('./controllers/tennis-players.controller');
 
 const PORT = process.env.PORT || 3000;
 const DB_PATH = process.env.DB_PATH || 'matches.db';
@@ -14,16 +14,16 @@ app.use(express.json());
 app.use(express.static(uiDir));
 
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok' });
+  res.json({ status: 'ok' });
 });
 
-addMatchControllerEndpoints(app, db);
+addTennisPlayersControllerEndpoints(app, db);
 
 app.get('/', (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    res.sendFile(path.join(uiDir, 'index.html'));
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(path.join(uiDir, 'index.html'));
 });
 
 app.listen(PORT, () => {
-  console.log(`Tennis Scoreboard running at http://localhost:${PORT}`);
+  console.log(`Tennis Players running at http://localhost:${PORT}`);
 });

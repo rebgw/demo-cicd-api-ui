@@ -1,0 +1,54 @@
+name: CI/CD Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  # 1. Runs on every PR and every merge to main
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit & integration tests
+        run: npm test
+
+  # 2. Runs automatically after merge to main if tests pass
+  deploy-uat:
+    name: Deploy to UAT
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: uat
+      url: https://tennis-players-uat.onrender.com # Replace with your UAT URL
+    steps:
+      - name: Trigger Render UAT Deploy
+        run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+
+  # 3. Pauses for manual approval, then deploys to Prod
+  deploy-prod:
+    name: Deploy to Production
+    needs: deploy-uat
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: prod
+      url: https://tennis-players-prod.onrender.com # Replace with your Prod URL
+    steps:
+      - name: Trigger Render Prod Deploy
+        run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
