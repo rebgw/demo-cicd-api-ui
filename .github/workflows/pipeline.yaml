@@ -7,7 +7,6 @@ on:
     branches: [main]
 
 jobs:
-  # 1. Runs on every PR and every merge to main
   test:
     name: Run Tests
     runs-on: ubuntu-latest
@@ -18,7 +17,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -27,8 +26,7 @@ jobs:
       - name: Run unit & integration tests
         run: npm test
 
-  # 2. Runs automatically after merge to main if tests pass
-  deploy-uat:
+  deploy-staging:
     name: Deploy to Staging
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -40,7 +38,6 @@ jobs:
       - name: Trigger Render UAT Deploy
         run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
 
-  # 3. Pauses for manual approval, then deploys to Prod
   deploy-prod:
     name: Deploy to Production
     needs: deploy-uat
