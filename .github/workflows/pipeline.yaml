@@ -29,13 +29,13 @@ jobs:
 
   # 2. Runs automatically after merge to main if tests pass
   deploy-uat:
-    name: Deploy to UAT
+    name: Deploy to Staging
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
-      name: uat
-      url: https://tennis-players-uat.onrender.com # Replace with your UAT URL
+      name: staging
+      url: https://demo-cicd-api-ui-1.onrender.com
     steps:
       - name: Trigger Render UAT Deploy
         run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
@@ -47,8 +47,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
-      name: prod
-      url: https://tennis-players-prod.onrender.com # Replace with your Prod URL
+      name: production
+      url: https://demo-cicd-api-ui.onrender.com
     steps:
       - name: Trigger Render Prod Deploy
         run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
