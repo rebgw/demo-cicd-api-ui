@@ -1,8 +1,7 @@
-const { describe, it, beforeEach, afterEach } = require('node:test');
-const assert = require('node:assert/strict');
-const express = require('express');
-const { createDatabase } = require('../../repositories/tennis-players.repository');
-const { addTennisPlayersControllerEndpoints } = require('../../controllers/tennis-players.controller');
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import express from 'express';
+import { createDatabase } from '../../repositories/tennis-players.repository';
+import { addTennisPlayersControllerEndpoints } from '../../controllers/tennis-players.controller';
 
 describe('Tennis Players Controller (Integration Tests)', () => {
   let db;
@@ -29,54 +28,85 @@ describe('Tennis Players Controller (Integration Tests)', () => {
   });
 
   it('GET /api/tennis-players returns an empty list initially', async () => {
-    const res = await fetch(`${baseUrl}/api/tennis-players`);
-    assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), []);
+    // Arrange
+    const endpoint = `${baseUrl}/api/tennis-players`;
+
+    // Act
+    const res = await fetch(endpoint);
+    const body = await res.json();
+
+    // Assert
+    expect(res.status).toBe(200);
+    expect(body).toEqual([]);
   });
 
   it('POST /api/tennis-players adds players and GET returns them in order', async () => {
-    const first = await fetch(`${baseUrl}/api/tennis-players`, {
+    // Arrange
+    const endpoint = `${baseUrl}/api/tennis-players`;
+    const firstPlayer = { name: 'carlos alcaraz' };
+    const secondPlayer = { name: 'jannik sinner' };
+
+    // Act
+    const firstRes = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'carlos alcaraz' })
+      body: JSON.stringify(firstPlayer)
     });
-    assert.equal(first.status, 201);
-    assert.deepEqual(await first.json(), { id: 1, name: 'Carlos Alcaraz' });
+    const firstCreated = await firstRes.json();
 
-    const second = await fetch(`${baseUrl}/api/tennis-players`, {
+    const secondRes = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'jannik sinner' })
+      body: JSON.stringify(secondPlayer)
     });
-    assert.equal(second.status, 201);
 
-    const listRes = await fetch(`${baseUrl}/api/tennis-players`);
-    assert.equal(listRes.status, 200);
-    assert.deepEqual(await listRes.json(), [
+    const listRes = await fetch(endpoint);
+    const players = await listRes.json();
+
+    // Assert
+    expect(firstRes.status).toBe(201);
+    expect(firstCreated).toEqual({ id: 1, name: 'Carlos Alcaraz' });
+    expect(secondRes.status).toBe(201);
+    expect(listRes.status).toBe(200);
+    expect(players).toEqual([
       { id: 1, name: 'Carlos Alcaraz' },
       { id: 2, name: 'Jannik Sinner' }
     ]);
   });
 
-  it('POST /api/tennis-players returns 400 on invalid input and 409 on duplicate', async () => {
-    const badRes = await fetch(`${baseUrl}/api/tennis-players`, {
+  it('POST /api/tennis-players returns 400 on invalid input', async () => {
+    // Arrange
+    const endpoint = `${baseUrl}/api/tennis-players`;
+    const invalidPayload = { name: '' };
+
+    // Act
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: '' })
+      body: JSON.stringify(invalidPayload)
     });
-    assert.equal(badRes.status, 400);
 
-    await fetch(`${baseUrl}/api/tennis-players`, {
+    // Assert
+    expect(res.status).toBe(400);
+  });
+
+  it('POST /api/tennis-players returns 409 on duplicate player', async () => {
+    // Arrange
+    const endpoint = `${baseUrl}/api/tennis-players`;
+    await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: 'Coco Gauff' })
     });
 
-    const dupRes = await fetch(`${baseUrl}/api/tennis-players`, {
+    // Act
+    const duplicateRes = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: 'COCO GAUFF' })
     });
-    assert.equal(dupRes.status, 409);
+
+    // Assert
+    expect(duplicateRes.status).toBe(409);
   });
 });

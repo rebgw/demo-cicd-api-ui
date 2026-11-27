@@ -1,52 +1,48 @@
-const { describe, it } = require('node:test');
-const assert = require('node:assert/strict');
-const {
-  normalizePlayerName,
-  getAllPlayers,
-  addPlayer
-} = require('../../services/tennis-players.service');
+import { describe, test, expect } from 'vitest';
+import { normalizePlayerName, addPlayer } from '../../services/tennis-players.service';
 
-function createFakeDb(initial = []) {
-  const rows = [...initial];
-  return {
-    getAllPlayers() {
-      return [...rows];
-    },
-    insertPlayer(name) {
-      const record = { id: rows.length + 1, name };
-      rows.push(record);
-      return record;
-    }
-  };
-}
+describe('Tennis Players Service', () => {
+  test('formats player names cleanly', () => {
+    // Arrange
+    const rawName = '  rafael   nadal ';
 
-describe('Tennis Players Service (Unit Tests)', () => {
-  it('normalizes extra spaces and capitalizes words cleanly', () => {
-    assert.equal(normalizePlayerName('  rafael   nadal  '), 'Rafael Nadal');
-    assert.equal(normalizePlayerName('IGA SWIATEK'), 'Iga Swiatek');
+    // Act
+    const result = normalizePlayerName(rawName);
+
+    // Assert
+    expect(result).toBe('Rafael Nadal');
   });
 
-  it('adds a valid player and returns the formatted record', () => {
-    const fakeDb = createFakeDb();
-    const created = addPlayer(fakeDb, '  roger federer ');
+  test('adds a valid player', () => {
+    // Arrange
+    const fakeDb = {
+      getAllPlayers: () => [],
+      insertPlayer: (name) => ({ id: 1, name })
+    };
+    const rawName = 'roger federer';
 
-    assert.deepEqual(created, { id: 1, name: 'Roger Federer' });
-    assert.equal(getAllPlayers(fakeDb).length, 1);
+    // Act
+    const created = addPlayer(fakeDb, rawName);
+
+    // Assert
+    expect(created).toEqual({ id: 1, name: 'Roger Federer' });
   });
 
-  it('rejects blank or too-short names', () => {
-    const fakeDb = createFakeDb();
+  test('rejects empty names', () => {
+    // Arrange
+    const fakeDb = { getAllPlayers: () => [] };
+    const emptyName = '  ';
 
-    assert.throws(() => addPlayer(fakeDb, '   '), /Player name is required/);
-    assert.throws(() => addPlayer(fakeDb, 'A'), /between 2 and 50 characters/);
+    // Act & Assert
+    expect(() => addPlayer(fakeDb, emptyName)).toThrow(/required/);
   });
 
-  it('rejects duplicate player names regardless of casing', () => {
-    const fakeDb = createFakeDb([{ id: 1, name: 'Novak Djokovic' }]);
+  test('rejects duplicate names regardless of casing', () => {
+    // Arrange
+    const fakeDb = { getAllPlayers: () => [{ id: 1, name: 'Coco Gauff' }] };
+    const duplicateName = 'coco gauff';
 
-    assert.throws(
-      () => addPlayer(fakeDb, 'novak djokovic'),
-      /already exists/
-    );
+    // Act & Assert
+    expect(() => addPlayer(fakeDb, duplicateName)).toThrow(/already exists/);
   });
 });

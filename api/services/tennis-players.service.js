@@ -1,5 +1,4 @@
-function normalizePlayerName(rawName) {
-  if (typeof rawName !== 'string') return '';
+function formatPlayerName(rawName) {
   return rawName
     .trim()
     .replace(/\s+/g, ' ')
@@ -13,7 +12,7 @@ function getAllPlayers(db) {
 }
 
 function addPlayer(db, rawName) {
-  const name = normalizePlayerName(rawName);
+  const name = formatPlayerName(rawName);
 
   if (!name) {
     const err = new Error('Player name is required');
@@ -41,7 +40,7 @@ function addPlayer(db, rawName) {
 }
 
 module.exports = {
-  normalizePlayerName,
+  normalizePlayerName: formatPlayerName,
   getAllPlayers,
   addPlayer
 };
