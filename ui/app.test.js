@@ -25,7 +25,7 @@ test('displays title text', async () => {
 
   // 3. Assert
   const title = document.getElementById('tennis-players-title');
-  expect(title.textContent).toBe('Tennis Players');
+  expect(title.textContent).toBe('Tennis Single Player');
 });
 
 test('shows empty message when there are no players', async () => {
