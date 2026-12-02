@@ -10,6 +10,24 @@ beforeEach(() => {
   document.body.innerHTML = html;
 });
 
+test('displays title text', async () => {
+  // 1. Arrange
+  global.fetch = vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => []
+  });
+
+  // 2. Act: Load the page script
+  require('./app.js');
+  await vi.waitFor(() => {
+    expect(document.querySelector('#players-list li')).not.toBeNull();
+  });
+
+  // 3. Assert
+  const title = document.getElementById('tennis-players-title');
+  expect(title.textContent).toBe('Tennis Single Player');
+});
+
 test('shows empty message when there are no players', async () => {
   // 1. Arrange
   global.fetch = vi.fn().mockResolvedValue({
